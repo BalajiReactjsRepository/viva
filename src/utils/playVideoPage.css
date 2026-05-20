@@ -1,0 +1,184 @@
+/* Full screen center */
+.poster-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #f5f5f5;
+  padding: 20px;
+}
+
+/* Main container */
+.poster-container {
+  position: relative;
+  width: 100%;
+}
+
+/* Template image */
+.poster-img {
+  width: 100%;
+  display: block;
+  border-radius: 8px;
+}
+
+/* VIDEO FRAME (this is the important part) */
+.video-frame {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 🔥 Adjust these to perfectly match your template */
+  top: 14%;
+  left: 8%;
+  width: 54%;
+  height: 58%;
+
+  border-radius: 20px;
+  overflow: hidden;
+  background: #000;
+
+  /* subtle shadow like screenshot */
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Doctor name */
+.doctor-name {
+  position: absolute;
+
+  bottom: 15.6%;
+  left: 22%;
+  width: 40%;
+
+  font-size: 16px;
+  font-weight: 600;
+  color: #000;
+  padding-bottom: 4px;
+}
+
+/* Share button */
+/* .share-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 500;
+
+  border-radius: 999px;
+  border: none;
+
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+} */
+
+/* .share-icon {
+  font-size: 16px;
+}
+
+.share-btn:hover {
+  background: #3b2b8f;
+  transform: translateY(-1px);
+} */
+
+.action-bar {
+  position: absolute;
+  top: 60px;
+  right: 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+  gap: 10px;
+}
+
+/* Back Button */
+.back-btn {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #333;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.back-btn:hover {
+  background: #f5f5f5;
+}
+
+/* Share Button */
+.share-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  background: #007bff;
+  color: #fff;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.share-btn:hover {
+  background: #0056b3;
+}
+
+.share-icon {
+  font-size: 16px;
+}
+.video-player {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.rotate-message {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  z-index: 9999;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .video-frame {
+    top: 26%;
+    left: 7%;
+    width: 55%;
+    height: 41%;
+  }
+
+  .doctor-name {
+    font-size: 12px;
+    left: 22%;
+    bottom: 12%;
+  }
+}
+@media (min-width: 992px) {
+  .doctor-name {
+    font-size: 16px;
+    left: 22%;
+    bottom: 15.5%;
+  }
+}

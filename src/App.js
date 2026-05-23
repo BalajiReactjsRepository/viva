@@ -11,6 +11,7 @@ const Library = lazy(() => import("./Modules/Library"));
 const StreamDetails = lazy(() => import("./Modules/StreamDetails"));
 const EditStreaming = lazy(() => import("./Modules/EditStreaming"));
 const Profile = lazy(() => import("./Modules/Profile"));
+const VideoStreaming = lazy(() => import("./Modules/VideoStreaming"));
 
 function App() {
   return (
@@ -28,7 +29,7 @@ function App() {
         <Route
           element={
             // <PrivateRoute>
-            <MainLayout />
+              <MainLayout />
             // </PrivateRoute>
           }
         >
@@ -39,6 +40,7 @@ function App() {
           <Route path='/stream-details/:id' element={<StreamDetails />} />
           <Route path='/edit-stream/:id' element={<EditStreaming />} />
           <Route path='/profile' element={<Profile />} />
+          <Route path='/video-streaming/:id' element={<VideoStreaming />} />
         </Route>
       </Routes>
     </Suspense>

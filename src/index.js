@@ -14,7 +14,7 @@ root.render(
   <React.StrictMode>
     <ErrorBoundary fallback={<ErrorFallback />}>
       <Context>
-        <BrowserRouter basename='/viva'>
+        <BrowserRouter basename='/viva-senior-doctor'>
           <App />
         </BrowserRouter>
       </Context>

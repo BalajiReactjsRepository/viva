@@ -5,5 +5,8 @@ export const ENDPOINTS = {
   STREAMING: "/doctor/streams",
   PROFILE_DETAILS: "/user/profile",
   PROFILE_IMAGE: "/user/profile-image",
-  EDIT_PROFILE: "/user/profile/edit",
+  EDIT_PROFILE: "/user/edit-senior-profile",
+  LIBRARY_DATA: "/recording/doctor",
+  COMMENTS: "/comments",
+  // REPLY_COMMENTS: "comment/reply",
 };

@@ -1,12 +1,26 @@
 import React, { useEffect, useState } from "react";
+
 import { useForm } from "react-hook-form";
+
 import { Container, Row, Col, Card, Form, Button } from "react-bootstrap";
-import { FiChevronRight, FiCamera } from "react-icons/fi";
-import { onErrorHandler, onSuccess } from "../utils/ErrorHandler";
+
+import { FiCamera } from "react-icons/fi";
+
+import {
+  onErrorHandler,
+  onSuccess as showSuccess,
+} from "../utils/ErrorHandler";
+
 import { apiCaller } from "../api/apiCaller";
+
 import api from "../api/axiosConfig";
+
 import { ENDPOINTS } from "../api/endpoints";
+
 import { useNavigate } from "react-router-dom";
+
+import { FaCircleUser } from "react-icons/fa6";
+
 import "./CustomStyles.css";
 
 const Profile = () => {
@@ -18,14 +32,14 @@ const Profile = () => {
     reset,
   } = useForm({
     defaultValues: {
-      fullName: "Dr. Rahul Sharma",
-      email: "rahul.sharma.pg@vivaapp.in",
-      mobile: "9876543210",
+      fullName: "",
+      email: "",
+      mobile: "",
       otp: "",
     },
   });
 
-  const [profileImage, setProfileImage] = useState();
+  const [profileImage, setProfileImage] = useState("");
 
   const [loading, setLoading] = useState(false);
 
@@ -33,13 +47,25 @@ const Profile = () => {
 
   const navigate = useNavigate();
 
+  const mobileValue = watch("mobile");
+
+  // FETCH PROFILE DETAILS
   useEffect(() => {
     const fetchDetails = () => {
       apiCaller({
         apiCall: () => api.get(`${ENDPOINTS.PROFILE_DETAILS}/${userId}`),
 
         onSuccess: (response) => {
-          console.log(response);
+          const data = response?.data || {};
+          console.log(data, "profile details");
+          reset({
+            fullName: data?.full_name || "",
+            email: data?.email || "",
+            mobile: data?.mobile || "",
+            otp: "",
+          });
+
+          setProfileImage(data?.profile_image || "");
         },
 
         onError: (err) => {
@@ -49,20 +75,22 @@ const Profile = () => {
         setLoading,
       });
     };
-    fetchDetails();
-  }, []);
 
+    fetchDetails();
+  }, [reset, userId, navigate]);
+
+  // PROFILE IMAGE UPLOAD
   const handleProfileImage = (e) => {
     const file = e.target.files[0];
 
     if (!file) return;
 
-    // instant preview
+    // INSTANT PREVIEW
     const imagePreview = URL.createObjectURL(file);
 
     setProfileImage(imagePreview);
 
-    // auto upload
+    // FORM DATA
     const formData = new FormData();
 
     formData.append("avatar", file);
@@ -76,7 +104,7 @@ const Profile = () => {
         }),
 
       onSuccess: () => {
-        onSuccess({
+        showSuccess({
           message: "Profile image updated successfully",
         });
       },
@@ -89,19 +117,52 @@ const Profile = () => {
     });
   };
 
-  const onSubmit = (data) => {
-    const { fullName, email, mobile, otp } = data;
-    console.log(profileImage, "profile");
-    const formData = new FormData();
-    formData.append("fullName", fullName);
+  // GET OTP
+  const handleGetOtp = () => {
+    if (mobileValue?.length !== 10) {
+      return;
+    }
+
+    const payload = {
+      mobile: mobileValue,
+    };
 
     apiCaller({
-      apiCall: () => api.post(`${ENDPOINTS.PROFILE_IMAGE}/${userId}`),
+      apiCall: () => api.post(ENDPOINTS.GET_OTP, payload),
 
       onSuccess: (response) => {
-        reset();
-        onSuccess({ message: response?.message });
-        // navigate("/dashboard");
+        showSuccess({
+          message: response?.message || "OTP sent successfully",
+        });
+      },
+
+      onError: (err) => {
+        onErrorHandler(err, navigate);
+      },
+
+      setLoading,
+    });
+  };
+
+  // SUBMIT PROFILE
+  const onSubmit = (data) => {
+    const payload = {
+      full_name: data.fullName,
+      email: data.email,
+      mobile: data.mobile,
+      otp: data.otp,
+    };
+
+    apiCaller({
+      apiCall: () => api.post(ENDPOINTS.EDIT_PROFILE, payload),
+
+      onSuccess: (response) => {
+        showSuccess({
+          message: response?.message || "Profile updated successfully",
+        });
+        if (response?.status === 200) {
+          navigate("/dashboard");
+        }
       },
 
       onError: (err) => {
@@ -117,16 +178,20 @@ const Profile = () => {
       <Container>
         <Row className='justify-content-center'>
           <Col lg={8}>
-            {/* Top Card */}
+            {/* PROFILE SUMMARY */}
             <Card className='profile-summary-card'>
               <Card.Body>
                 <div className='doctor-info'>
                   <div className='doctor-left'>
-                    <img
-                      src={profileImage}
-                      alt='doctor'
-                      className='doctor-image'
-                    />
+                    {profileImage ? (
+                      <img
+                        src={profileImage}
+                        alt='profile'
+                        className='doctor-image'
+                      />
+                    ) : (
+                      <FaCircleUser className='doctor-image' />
+                    )}
 
                     <div>
                       <h4 className='doctor-name'>{watch("fullName")}</h4>
@@ -138,20 +203,23 @@ const Profile = () => {
 
                 <hr />
 
+                {/* STREAM SUMMARY */}
                 <div className='stream-summary'>
                   <h5>Streaming Summary</h5>
 
                   <Row>
                     <Col xs={6}>
                       <div className='summary-box'>
-                        <h2>34</h2>
+                        <h2>0</h2>
+
                         <p>Streams</p>
                       </div>
                     </Col>
 
                     <Col xs={6}>
                       <div className='summary-box text-end'>
-                        <h2>54K</h2>
+                        <h2>0</h2>
+
                         <p>Participants</p>
                       </div>
                     </Col>
@@ -160,15 +228,20 @@ const Profile = () => {
               </Card.Body>
             </Card>
 
-            {/* Edit Profile Card */}
+            {/* EDIT PROFILE */}
             <Card className='edit-profile-card'>
               <Card.Body>
+                {/* PROFILE IMAGE */}
                 <div className='profile-image-wrapper'>
-                  <img
-                    src={profileImage}
-                    alt='doctor'
-                    className='profile-image'
-                  />
+                  {profileImage ? (
+                    <img
+                      src={profileImage}
+                      alt='profile'
+                      className='profile-image'
+                    />
+                  ) : (
+                    <FaCircleUser className='profile-image' />
+                  )}
 
                   <label className='camera-btn'>
                     <FiCamera />
@@ -182,7 +255,9 @@ const Profile = () => {
                   </label>
                 </div>
 
+                {/* FORM */}
                 <Form onSubmit={handleSubmit(onSubmit)}>
+                  {/* FULL NAME */}
                   <Form.Group className='mb-4'>
                     <Form.Label>Full Name</Form.Label>
 
@@ -198,6 +273,8 @@ const Profile = () => {
                       {errors.fullName?.message}
                     </small>
                   </Form.Group>
+
+                  {/* EMAIL */}
                   <Form.Group className='mb-4'>
                     <Form.Label>Email Address</Form.Label>
 
@@ -206,8 +283,10 @@ const Profile = () => {
                       placeholder='Enter Email'
                       {...register("email", {
                         required: "Email is required",
+
                         pattern: {
                           value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+
                           message: "Invalid Email",
                         },
                       })}
@@ -217,6 +296,8 @@ const Profile = () => {
                       {errors.email?.message}
                     </small>
                   </Form.Group>
+
+                  {/* MOBILE + OTP */}
                   <Row>
                     <Col lg={8}>
                       <Form.Group className='mb-4'>
@@ -227,8 +308,10 @@ const Profile = () => {
                           placeholder='Enter Mobile Number'
                           {...register("mobile", {
                             required: "Mobile Number is required",
+
                             pattern: {
                               value: /^[0-9]{10}$/,
+
                               message: "Enter valid 10 digit mobile number",
                             },
                           })}
@@ -241,11 +324,17 @@ const Profile = () => {
                     </Col>
 
                     <Col lg={4} className='d-flex align-items-center'>
-                      <Button type='button' className='otp-btn'>
+                      <Button
+                        type='button'
+                        className='otp-btn'
+                        onClick={handleGetOtp}
+                      >
                         Get OTP
                       </Button>
                     </Col>
                   </Row>
+
+                  {/* OTP */}
                   <Form.Group className='mb-4'>
                     <Form.Label>OTP</Form.Label>
 
@@ -254,8 +343,10 @@ const Profile = () => {
                       placeholder='Enter OTP'
                       {...register("otp", {
                         required: "OTP is required",
+
                         minLength: {
                           value: 3,
+
                           message: "OTP should be minimum 3 digits",
                         },
                       })}
@@ -264,11 +355,13 @@ const Profile = () => {
                     <small className='text-danger'>{errors.otp?.message}</small>
                   </Form.Group>
 
+                  {/* SUBMIT */}
                   <Button
                     type='submit'
                     className='start-btn mt-4 btn btn-primary'
+                    disabled={loading}
                   >
-                    Save Changes
+                    {loading ? "Saving..." : "Save Changes"}
                   </Button>
                 </Form>
               </Card.Body>

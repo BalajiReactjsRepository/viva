@@ -38,10 +38,14 @@ const Authentication = () => {
       onSuccess: (response) => {
         console.log(response);
         const token = response?.token;
-        const id = response?.user?.id;
+        const { id, full_name } = response?.user;
 
         if (id) {
           localStorage.setItem("userId", id);
+        }
+
+        if (full_name) {
+          localStorage.setItem("userName", full_name);
         }
 
         if (!token) {

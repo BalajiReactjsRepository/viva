@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { Container, Row, Col, Card, Form, InputGroup } from "react-bootstrap";
-import { FaSearch, FaVideo, FaBook, FaUser, FaHome } from "react-icons/fa";
+import { Container, Row, Col, Card } from "react-bootstrap";
 import { getUpcomingStreams } from "../utils/UpcomingStreamsApi";
+import streamingImg from "../Assets/streamingImg.png";
 import moment from "moment";
 import { Link } from "react-router-dom";
+import { getLibraryData } from "../utils/LibrariesApi";
 
 import "./CustomStyles.css";
 
 const Dashboard = () => {
+  const [libraryData, setLibraryData] = useState([]);
   const [streamsData, setStreams] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -28,33 +30,66 @@ const Dashboard = () => {
 
     fetchStreams();
   }, []);
+
+  useEffect(() => {
+    const fetchStreams = async () => {
+      try {
+        setLoading(true);
+
+        const res = await getLibraryData();
+        // console.log(res?.data, "libraryyyyyyy");
+        const response = res?.data || [];
+        setLibraryData(response);
+      } catch (err) {
+        console.log(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStreams();
+  }, []);
+
   const truncateText = (text, limit) => {
     return text.length > limit ? text.slice(0, limit) + "..." : text;
   };
 
   const formattedTime = (date) => moment(date, "HH:mm:ss").format("hh:mm A");
+  const formattedTime2 = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+
+    const secs = seconds % 60;
+
+    if (mins > 0) {
+      return `${mins} min ${secs} sec`;
+    }
+
+    return `${secs} sec`;
+  };
   const formatDate = (date) => {
     return moment(date).isSame(moment(), "day")
       ? "Today"
       : moment(date).format("DD MMM YYYY");
   };
 
+  const userName = localStorage.getItem("userName");
+
   return (
     <div className='dashboard-page'>
       <Container className='px-4 py-4'>
         <Row className='align-items-center hero-section mb-5'>
           <Col lg={7}>
-            <h5 className='welcome-title'>Hello, Dr. Sunil</h5>
+            <h5 className='welcome-title'>Hello, Dr. {userName}</h5>
 
-            <p className='date-text'>02 Feb, 2026</p>
+            <p className='date-text'>{moment().format("DD MMM, YYYY")}</p>
 
-            <InputGroup className='search-box mt-4'>
+            {/* <InputGroup className='search-box mt-4'>
               <InputGroup.Text>
                 <FaSearch />
               </InputGroup.Text>
 
               <Form.Control placeholder='Search with stream title' />
-            </InputGroup>
+            </InputGroup> */}
           </Col>
 
           <Col lg={5} className='mt-4 mt-lg-0'>
@@ -110,87 +145,66 @@ const Dashboard = () => {
                   </Link>
                 </Col>
               ))}
-
-              {/* <Col lg={4} md={12}>
-            <Card className='schedule-card h-100'>
-              <Card.Body>
-                <div className='d-flex justify-content-between align-items-start mb-3'>
-                  <h3>Schedule a Stream</h3>
-
-                </div>
-
-                <p>
-                  Set up your live session and connect with students through
-                  live teaching and discussions.
-                </p>
-              </Card.Body>
-            </Card>
-          </Col> */}
             </Row>
           </>
         )}
 
-        {/* LIBRARY */}
-        <div className='section-header mb-4'>
-          <h6>Library</h6>
+        {libraryData?.length > 0 && (
+          <>
+            {/* LIBRARY */}
+            <div className='section-header mb-4'>
+              <h6>Library</h6>
 
-          <Link className='view' to='/library'>
-            View All
-          </Link>
-        </div>
+              <Link className='view' to='/library'>
+                View All
+              </Link>
+            </div>
 
-        <Row className='g-4'>
-          {[1, 2, 3].map((item) => (
-            <Col lg={3} md={6} key={item}>
-              <Card className='library-card' style={{ width: "16rem" }}>
-                <div className='library-image'>
-                  <img
-                    src='https://images.unsplash.com/photo-1582750433449-648ed127bb54?q=80&w=1200&auto=format&fit=crop'
-                    alt='doctor'
-                  />
-                </div>
+            <Row className='g-4'>
+              {libraryData?.slice(0, 3).map((video) => (
+                <Col md={4} key={video.id}>
+                  <Link
+                    to={`/video-streaming/${video.id}`}
+                    state={{
+                      video: video.video_url,
+                      description: video.description,
+                    }}
+                    style={{
+                      textDecoration: "none",
+                    }}
+                  >
+                    <Card
+                      className='library-card border-0 h-100'
+                      style={{ cursor: "pointer" }}
+                    >
+                      <Row className='g-0 align-items-center'>
+                        <Col md={5}>
+                          <img
+                            src={streamingImg}
+                            alt='video'
+                            className='library-streaming-image'
+                          />
+                        </Col>
 
-                <Card.Body>
-                  <span className='fw-semibold d-block mb-0'>
-                    Stress, Anxiety & Mental Wellness
-                  </span>
+                        <Col md={7}>
+                          <Card.Body>
+                            <h5 className='video-title'>{video.title}</h5>
 
-                  <small className='meta-text'>
-                    49:32 | 400 Views | 12 Jan, 2026
-                  </small>
-
-                  <p className='fw-bold fs-5 mb-0'>Dr. Rahul Verma</p>
-
-                  <span>Psychiatrist</span>
-                </Card.Body>
-              </Card>
-            </Col>
-          ))}
-        </Row>
+                            <p className='video-meta mb-0'>
+                              {formattedTime2(video.duration)} | {video.views} |{" "}
+                              {formatDate(video.created_at)}
+                            </p>
+                          </Card.Body>
+                        </Col>
+                      </Row>
+                    </Card>
+                  </Link>
+                </Col>
+              ))}
+            </Row>
+          </>
+        )}
       </Container>
-
-      {/* MOBILE BOTTOM NAV */}
-      <div className='mobile-bottom-nav d-lg-none'>
-        <div>
-          <FaHome />
-          <span>Home</span>
-        </div>
-
-        <div>
-          <FaVideo />
-          <span>Live Stream</span>
-        </div>
-
-        <div>
-          <FaBook />
-          <span>Library</span>
-        </div>
-
-        <div>
-          <FaUser />
-          <span>Profile</span>
-        </div>
-      </div>
     </div>
   );
 };
